@@ -1,0 +1,39 @@
+create table gioi2.customers(
+	customer_id serial primary key,
+	customer_name varchar(100),
+	city varchar(50)
+);
+create table gioi2.orders(
+	order_id int primary key,
+	customer_id int REFERENCES gioi2.customers(customer_id),
+	order_date date,
+	total_amount numeric(10,2)
+);
+create table gioi2.order_items(
+	item_id serial primary key,
+	order_id int REFERENCES gioi2.orders(order_id),
+	product_name varchar(100),
+	quantity int,
+	price numeric(10,2)
+);
+
+-- 1
+select c.customer_name, o.order_date, o.total_amount
+from gioi2.customers c join gioi2.orders o on c.customer_id = o.customer_id
+						join gioi2.order_items oi on o.order_id = oi.order_id
+-- 2
+select sum(o.total_amount), avg(o.total_amount), max(o.total_amount), count(o.order_id)
+from gioi2.orders o 
+-- 3
+
+select c.city , sum(o.total_amount) as "Revenue"
+from gioi2.orders o join gioi2.customers c on o.customer_id = c.customer_id
+group by c.city
+having sum(o.total_amount) >10000
+--5
+
+select max(a.revenue) as cus_top
+from gioi2.customers c1 join 
+(select c.customer_id , sum(o.total_amount) as "revenue"
+from gioi2.orders o join gioi2.customers c on o.customer_id = c.customer_id
+group by c.customer_id) a on  c1.customer_id = a.customer_id

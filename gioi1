@@ -1,0 +1,56 @@
+create table gioi1.customers(
+	customer_id serial primary key,
+	customer_name varchar(100),
+	city varchar(50)
+);
+create table gioi1.orders(
+	order_id int primary key,
+	customer_id int REFERENCES gioi1.customers(customer_id),
+	order_date date,
+	total_price float
+);
+create table gioi1.order_items(
+	item_id serial primary key,
+	order_id int REFERENCES gioi1.orders(order_id),
+	product_id int ,
+	quantity int,
+	price float
+);
+
+-- 1: Tính tổng doanh thu sum(total_price), tổng đơn hàng count(order_id) cho mỗi khách hàng
+-- chỉ hiện thị revenue > 2000
+select o.customer_id , sum(o.total_price) as total_revenue, count(o.customer_id) as order_count 
+from gioi1.orders o join gioi1.order_items ot on ot.order_id = o.order_id
+group by o.customer_id 
+having sum(o.total_price) > 2000;
+
+
+-- 2 -doanh thu caur tung khach -> tb doanh thu cua tat ca
+
+select c.customer_id , sum(o.total_price) as total_revenue
+from gioi1.orders o join gioi1.customers c on c.customer_id = o.customer_id
+group by c.customer_id
+having sum(o.total_price) >(
+select avg(total_revenue) from
+(select c.customer_id , sum(o.total_price) as total_revenue
+from gioi1.orders o join gioi1.customers c on c.customer_id = o.customer_id
+group by c.customer_id))
+
+--3
+select c.city, sum(o.total_price) as total_revenue
+from gioi1.customers c join gioi1.orders o ON o.customer_id = c.customer_id
+group by c.city
+having sum(o.total_price) >= all
+(
+select sum(o.total_price) as total_revenue
+from gioi1.customers c join gioi1.orders o ON o.customer_id = c.customer_id
+group by c.city
+)
+
+-- 4
+select c1.customer_id , c1.city , a.hi, a.ha
+from  gioi1.customers c1 join
+(select  c.customer_id, c.city, sum(o.total_price) as "hi" , sum(ot.quantity) as "ha" 
+from gioi1.customers c join gioi1.orders o ON o.customer_id = c.customer_id
+						join gioi1.order_items ot ON ot.order_id = o.order_id
+group by c.customer_id, c.city ) a  on   c1.customer_id = a.customer_id
